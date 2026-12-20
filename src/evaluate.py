@@ -7,15 +7,20 @@ def ndcg(s,rel,k):
     ideal=dcg(sorted(rel,reverse=True)[:k]); return dcg(rel[o][:k])/ideal if ideal>0 else np.nan
 def mrr(s,rel,thr):
     o=np.argsort(-np.asarray(s),kind='stable'); r=np.asarray(rel)[o]
-    hit=np.where(r>=thr)[0]; return 1/(hit[0]+1) if len(hit) else 0.
+    hit=np.where(r>=thr)[0]; return 1/(hit[0]+1) if len(hit) else np.nan
 def pk(s,rel,k,thr):
     o=np.argsort(-np.asarray(s),kind='stable'); return np.mean(np.asarray(rel)[o][:k]>=thr)
 def rk(s,rel,k,thr):
     o=np.argsort(-np.asarray(s),kind='stable'); r=np.asarray(rel); n=(r>=thr).sum()
     return (r[o][:k]>=thr).sum()/n if n else np.nan
+def ap(s,rel,thr):
+    o=np.argsort(-np.asarray(s),kind='stable'); r=(np.asarray(rel)[o]>=thr).astype(float)
+    if r.sum()==0: return np.nan
+    return float((np.cumsum(r)/np.arange(1,len(r)+1))[r==1].mean())
 def per_query_rjf(S):
     rels=[q['rel'] for q in R['queries']]
     return {'nDCG@10':[ndcg(s,r,10) for s,r in zip(S,rels)],
+            'AP':[ap(s,r,1) for s,r in zip(S,rels)],
             'MRR':[mrr(s,r,2) for s,r in zip(S,rels)],
             'P@5':[pk(s,r,5,1) for s,r in zip(S,rels)],
             'R@10':[rk(s,r,10,2) for s,r in zip(S,rels)]}
@@ -44,7 +49,7 @@ for t in list(res):
     any_m=next(iter(res[t].values()))
     k='nDCG@10' if t.startswith('rjf') else 'Spearman'
     rr=[]
-    for _ in range(200):
+    for _ in range(1000):
         if t.startswith('rjf'): S=[rng.random(len(q['rel'])).tolist() for q in R['queries']]; rr.append(per_query_rjf(S))
         else: S=[rng.random(5).tolist() for _ in range(30)]; rr.append(per_query_van(S))
     res[t]['Random']={'pq':{key:np.nanmean([r[key] for r in rr],0).tolist() for key in rr[0]},'sec':0}
