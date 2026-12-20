@@ -1,0 +1,12 @@
+torch==2.16.0
+transformers==5.27.1
+sentence-transformers==6.3.0
+datasets==5.2.0
+rank-bm25==0.2.2
+scikit-learn==1.10.0
+scipy==1.18.1
+numpy==2.5.3
+python-docx==1.2.0
+matplotlib==3.11.2
+sentencepiece==0.2.3
+sacremoses==0.2.0

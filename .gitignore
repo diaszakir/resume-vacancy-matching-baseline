@@ -1,0 +1,7 @@
+data/
+cache/
+rjf.json
+data.json
+A1.npy
+A2.npy
+__pycache__/
